@@ -15,6 +15,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kubernetes_cluster_node_pool_lookup : (
+        can(regex("^[a-z]{1}[a-z\\d]{0,11}$", v.name))
+      )
+    ])
+    error_message = "must begin with a lowercase letter, contain only lowercase letters and numbers and be between 1 and 12 characters in length"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kubernetes_cluster_node_pool_lookup : (
         length(v.kubernetes_cluster_name) > 0
       )
     ])
@@ -47,11 +55,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kubernetes_cluster_node_pool_lookup : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kubernetes_cluster_node_pool_lookup : (
         alltrue([for x in v.zones : length(x) > 0])
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
